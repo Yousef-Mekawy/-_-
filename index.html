@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أصيل ويتجدد | الهوية المصرية</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;700&family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0A0A0A;
+    --gold: #C9A227;
+    --nile: #1B3A5C;
+    --ivory: #F5F0E6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--ivory);
+    font-family: 'Tajawal', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor-dot {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 34px; height: 34px;
+    border: 1px solid rgba(201,162,39,0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s;
+  }
+
+  .gate {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: opacity 1.2s ease, visibility 1.2s;
+  }
+  .gate.hidden { opacity: 0; visibility: hidden; }
+  .gate-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-align: center;
+    opacity: 0;
+    animation: fadeIn 2s ease 0.3s forwards;
+    text-shadow: 0 0 40px rgba(201,162,39,0.3);
+  }
+  .gate-sub {
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    color: rgba(245,240,230,0.6);
+    margin-top: 1.5rem;
+    letter-spacing: 0.3em;
+    opacity: 0;
+    animation: fadeIn 2s ease 1s forwards;
+  }
+  .gate-btn {
+    margin-top: 3rem;
+    padding: 1rem 3rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    cursor: none;
+    opacity: 0;
+    animation: fadeIn 2s ease 1.6s forwards, pulse 2.5s ease-in-out 3.6s infinite;
+    transition: background 0.3s, color 0.3s;
+  }
+  .gate-btn:hover { background: var(--gold); color: var(--black); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,162,39,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(201,162,39,0); }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .main { opacity: 0; transition: opacity 1.5s ease; }
+  .main.show { opacity: 1; }
+
+  .hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(27,58,92,0.5) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 100%, rgba(201,162,39,0.15) 0%, transparent 50%),
+      var(--black);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,162,39,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,162,39,0.06) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    from { transform: translateY(0); }
+    to { transform: translateY(80px); }
+  }
+  .hero-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    color: var(--gold);
+    text-align: center;
+    z-index: 2;
+    text-shadow: 0 0 60px rgba(201,162,39,0.4);
+    line-height: 1.2;
+  }
+  .hero-sub {
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    color: rgba(245,240,230,0.7);
+    margin-top: 1rem;
+    letter-spacing: 0.4em;
+    z-index: 2;
+  }
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    animation: bounce 2s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+  }
+
+  section {
+    min-height: 100vh;
+    padding: 8rem 6vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .section-label {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    letter-spacing: 0.5em;
+    margin-bottom: 2rem;
+    opacity: 0.7;
+  }
+  .section-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--gold);
+    margin-bottom: 3rem;
+    line-height: 1.3;
+  }
+
+  .roots { background: linear-gradient(180deg, var(--black) 0%, #0d0d0d 100%); }
+  .timeline {
+    display: flex;
+    gap: 3rem;
+    overflow-x: auto;
+    padding: 3rem 1rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) transparent;
+  }
+  .timeline::-webkit-scrollbar { height: 4px; }
+  .timeline::-webkit-scrollbar-thumb { background: var(--gold); }
+  .node {
+    min-width: 280px;
+    padding: 2.5rem 2rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,162,39,0.2);
+    border-radius: 4px;
+    backdrop-filter: blur(10px);
+    transition: all 0.5s ease;
+    position: relative;
+  }
+  .node:hover {
+    border-color: var(--gold);
+    background: rgba(201,162,39,0.05);
+    transform: translateY(-8px);
+  }
+  .node-year {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .node-title {
+    font-size: 1.2rem;
+    color: var(--ivory);
+    margin-bottom: 1rem;
+  }
+  .node-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(245,240,230,0.6);
+  }
+
+  /* قسم اللغة العربية */
+  .language { background: linear-gradient(180deg, #0d0d0d 0%, var(--black) 100%); }
+  .language-content {
+    max-width: 900px;
+  }
+  .language-intro {
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    line-height: 2;
+    color: rgba(245,240,230,0.8);
+    margin-bottom: 3rem;
+    padding-right: 1.5rem;
+    border-right: 2px solid var(--gold);
+  }
+  .language-points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  .lang-point {
+    padding: 2rem;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(201,162,39,0.12);
+    border-radius: 4px;
+    transition: all 0.4s ease;
+  }
+  .lang-point:hover {
+    border-color: rgba(201,162,39,0.4);
+    background: rgba(201,162,39,0.03);
+  }
+  .lang-point-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .lang-point-text {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: rgba(245,240,230,0.65);
+  }
+
+  .pulse { background: var(--black); }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+  .card {
+    padding: 2.5rem;
+    background: rgba(27,58,92,0.15);
+    border: 1px solid rgba(201,162,39,0.15);
+    border-radius: 4px;
+    transition: all 0.5s ease;
+    cursor: none;
+  }
+  .card:hover {
+    transform: translateY(-10px);
+    border-color: var(--gold);
+    box-shadow: 0 20px 60px rgba(201,162,39,0.1);
+  }
+  .card-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .card-title {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .card-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(245,240,230,0.65);
+  }
+
+  footer {
+    padding: 4rem 6vw;
+    text-align: center;
+    border-top: 1px solid rgba(201,162,39,0.15);
+    color: rgba(245,240,230,0.4);
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+  }
+  footer .footer-logo {
+    font-family: 'Reem Kufi', sans-serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor-dot, .cursor-ring { display: none; }
+    .gate-btn, .card { cursor: pointer; }
+    section { padding: 5rem 5vw; }
+    .timeline { gap: 1.5rem; }
+    .node { min-width: 240px; }
+    .language-intro { font-size: 1rem; padding-right: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<div class="gate" id="gate">
+  <h1 class="gate-title">أصيل ويتجدد</h1>
+  <p class="gate-sub">الهوية المصرية</p>
+  <button class="gate-btn" id="enterBtn">ادخل</button>
+</div>
+
+<div class="main" id="main">
+
+  <section class="hero">
+    <h1 class="hero-title">أصيل<br>ويتجدد</h1>
+    <p class="hero-sub">جذور راسخة . رؤية متجددة</p>
+    <div class="scroll-hint">مرر للأسفل</div>
+  </section>
+
+  <section class="roots">
+    <p class="section-label">القسم الأول</p>
+    <h2 class="section-title">الجذور</h2>
+    <div class="timeline">
+      <div class="node reveal">
+        <div class="node-year">3100 ق.م</div>
+        <div class="node-title">توحيد القطرين</div>
+        <p class="node-text">أول دولة مركزية في التاريخ. نشأة فكرة الوطن والضمير الجماعي.</p>
+      </div>
+      <div class="node reveal">
+        <div class="node-year">القرن 3 ق.م</div>
+        <div class="node-title">الإسكندرية</div>
+        <p class="node-text">مركز للعلم والفلسفة. التقاء الحضارة المصرية باليونانية.</p>
+      </div>
+      <div class="node reveal">
+        <div class="node-year">القرن 1 م</div>
+        <div class="node-title">الروافد القبطية</div>
+        <p class="node-text">لغة وعمارة وفنون. رافد أساسي في تكوين الهوية المصرية.</p>
+      </div>
+      <div class="node reveal">
+        <div class="node-year">القرن 7 م</div>
+        <div class="node-title">العصر الإسلامي</div>
+        <p class="node-text">بناء القاهرة. عمارة ومدارس وقيم التسامح والتعايش.</p>
+      </div>
+      <div class="node reveal">
+        <div class="node-year">الحديث</div>
+        <div class="node-title">مصر المعاصرة</div>
+        <p class="node-text">الدولة الحديثة. التعليم والفنون والتحولات الاجتماعية.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم اللغة العربية والهوية -->
+  <section class="language">
+    <p class="section-label">القسم الثاني</p>
+    <h2 class="section-title">اللغة والهوية</h2>
+    <div class="language-content">
+      <p class="language-intro reveal">
+        اللغة العربية ليست مجرد أداة للتواصل. هي الوعاء الجامع للثقافة المصرية، والرابط الذي يصل مصر بمحيطها العربي. حسب وثيقة مكتبة الإسكندرية للهوية الوطنية، تُعد اللغة العربية أحد المرتكزات الأساسية للهوية المصرية، إلى جانب وحدة الأرض والذاكرة التاريخية والقيم المشتركة[citation:4][citation:6].
+      </p>
+      <div class="language-points">
+        <div class="lang-point reveal">
+          <div class="lang-point-title">اللغة وعاء الثقافة</div>
+          <p class="lang-point-text">اللغة العربية هي اللغة الرسمية والوعاء الجامع للثقافة المشتركة بين المصريين. وهي الرابط الذي يصل مصر بمحيطها العربي، وأداة التعبير عن المعرفة والإبداع عبر التاريخ[citation:10][citation:13].</p>
+        </div>
+        <div class="lang-point reveal">
+          <div class="lang-point-title">اللهجات جزء من الثراء</div>
+          <p class="lang-point-text">اللهجات العامية المصرية ليست خارج الهوية، بل هي جزء من ثراء الثقافة المصرية. وثيقة الهوية تؤكد أن صون اللغة العربية يشمل تعزيز حضورها في التعليم والإعلام والفضاء الرقمي، مع الاعتراف بالتنوع اللهجي[citation:6][citation:10].</p>
+        </div>
+        <div class="lang-point reveal">
+          <div class="lang-point-title">اللغة والانتماء</div>
+          <p class="lang-point-text">العلاقة بين اللغة والهوية علاقة وجودية. يؤكد المتخصصون أن اللغة تأتي في مقدمة مقومات الهوية، باعتبارها الرابط الأعمق بين أفراد الأمة. إهمال اللغة يؤدي إلى ضعف التماسك المجتمعي وفقدان الانتماء[citation:9].</p>
+        </div>
+        <div class="lang-point reveal">
+          <div class="lang-point-title">تحديات العصر الرقمي</div>
+          <p class="lang-point-text">التحولات الرقمية وانتشار المعلومات المضللة من أبرز التحديات التي تواجه الهوية واللغة. وثيقة الهوية تدعو إلى تعزيز حضور العربية في الفضاء الرقمي، وإنتاج المعرفة والإبداع باللغة العربية داخل هذا الفضاء وخارجه[citation:1][citation:4].</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pulse">
+    <p class="section-label">القسم الثالث</p>
+    <h2 class="section-title">التجدد</h2>
+    <div class="cards">
+      <div class="card reveal">
+        <div class="card-icon">𓂀</div>
+        <div class="card-title">الرموز القديمة في اللغة الرقمية</div>
+        <p class="card-text">الهيروغليفية تعود في الإيموجي والتصميم الحديث. الرمز المصري حاضر.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🎙️</div>
+        <div class="card-title">توثيق الذاكرة الشفهية</div>
+        <p class="card-text">مشاريع شبابية لتسجيل حكايات الأجداد وحفظها رقميًا.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">الفن الرقمي والتراث</div>
+        <p class="card-text">الذكاء الاصطناعي يعيد تصور العمارة القديمة بأدوات معاصرة.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🎵</div>
+        <div class="card-title">الموسيقى والمهرجانات</div>
+        <p class="card-text">الهوية تُعبَّر عنها بأشكال جديدة. من الموسيقى الشعبية إلى المهرجانات الدولية.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">أصيل ويتجدد</div>
+    <p>الهوية المصرية . جذور راسخة ورؤية متجددة</p>
+  </footer>
+
+</div>
+
+<script>
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px';
+    dot.style.top = my + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.15;
+    ry += (my - ry) * 0.15;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  const gate = document.getElementById('gate');
+  const main = document.getElementById('main');
+  document.getElementById('enterBtn').addEventListener('click', () => {
+    gate.classList.add('hidden');
+    setTimeout(() => main.classList.add('show'), 300);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
